@@ -1,0 +1,12 @@
+dependencies:
+- name: prometheus
+  repository: https://prometheus-community.github.io/helm-charts
+  version: 25.11.0
+- name: kube-prometheus-stack
+  repository: https://prometheus-community.github.io/helm-charts
+  version: 56.6.1
+- name: grafana
+  repository: https://grafana.github.io/helm-charts
+  version: 7.3.0
+digest: sha256:1349437cd225cc897dacf3a077e404412a36baeaa2d0b6a982fee2b7c8e34e79
+generated: "2024-02-04T15:54:04.969345+01:00"

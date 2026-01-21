@@ -1,0 +1,60 @@
+---
+kube-prometheus-stack:
+  prometheus:
+    prometheusSpec:
+      retention: 7d
+      scrapeInterval: "30s"
+  alertmanager:
+    config:
+      global:
+        resolve_timeout: "5m"
+      route:
+        group_by: ['job']
+        group_wait: "30s"
+        group_interval: "5m"
+        repeat_interval: "12h"
+        receiver: 'null'
+      receivers:
+        - name: 'null'
+  grafana:
+    enabled: true
+    adminPassword: "set in pipeline via flag"
+    service:
+      type: LoadBalancer
+    dashboardProviders:
+      dashboardproviders.yaml:
+        apiVersion: 1
+        providers:
+          - name: 'default'
+            orgId: 1
+            folder: ''
+            type: file
+            disableDeletion: false
+            editable: true
+            options:
+              path: /var/lib/grafana/dashboards/default
+    dashboards:
+      default:
+        k8s:
+          gnetId: 6417
+          revision: 1
+          datasource: Prometheus
+
+prometheus:
+  server:
+    retention: "10d"
+    scrapeInterval: "15s"
+
+grafana:
+  adminPassword: "set in pipeline via flag"
+  service:
+    type: LoadBalancer
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          url: http://kube-prometheus-stack-prometheus:9090
+          access: proxy
+          isDefault: true
