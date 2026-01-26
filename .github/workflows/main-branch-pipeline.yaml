@@ -1,0 +1,71 @@
+---
+name: Main branch workflow
+
+on:
+  push:
+    branches: [ "master" ]
+
+env:
+  REPO_NAME: monitoring
+  REPO_OWNER: Dominik-Hillmann
+  ENV_NAME: prod
+
+jobs:
+  main-branch-deployment:
+    name: Deploy to production
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add Helm repos
+        uses: wahyd4/kubectl-helm-action@master
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.KUBECONFIG_B64 }}
+        with:
+          args: |
+            helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+            helm repo add grafana https://grafana.github.io/helm-charts
+            helm repo update
+
+      - name: Update dependencies
+        uses: wahyd4/kubectl-helm-action@master
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.KUBECONFIG_B64 }}
+        with:
+          args: helm dep update chart/
+
+      - name: Dry run install monitoring
+        uses: wahyd4/kubectl-helm-action@master
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.KUBECONFIG_B64 }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        with:
+          args: |
+            helm upgrade "$REPO_NAME" chart/ \
+              --install \
+              --namespace "$NAMESPACE" \
+              --set kube-prometheus-stack.grafana.adminPassword=$ADMIN_PASSWORD \
+              --set grafana.adminPassword=$ADMIN_PASSWORD
+
+  create-version-tag:
+    name: Set a tag with new version
+    runs-on: ubuntu-24.04
+    needs: main-branch-deployment
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install yq
+        uses: mikefarah/yq@v4.44.3
+
+      - name: Create version tag
+        env:
+          GIT_MAIL_ADDRESS: "${{ secrets.GIT_MAIL_ADDRESS }}"
+        run: |
+          version="v$(yq '.appVersion' < ./chart/Chart.yaml)"
+          git config --local user.email "$GIT_MAIL_ADDRESS"
+          git config --local user.name "$REPO_OWNER"
+          git tag "$version"
+          git push --tags
