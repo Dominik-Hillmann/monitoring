@@ -12,7 +12,7 @@ jobs:
     name: YAML Lint
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Run yamllint
         uses: karancode/yamllint-github-action@master
@@ -27,7 +27,7 @@ jobs:
     name: Helm lint
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Lint Helm chart
         uses: wahyd4/kubectl-helm-action@master
