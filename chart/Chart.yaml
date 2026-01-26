@@ -1,3 +1,4 @@
+---
 apiVersion: v2
 name: monitoring
 description: The Helm chart for the monitoring stack.

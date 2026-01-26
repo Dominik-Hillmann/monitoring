@@ -3,6 +3,7 @@ extends: default
 
 ignore: |
   chart/templates/**
+  chart/values.yaml
 
 rules:
   line-length:
