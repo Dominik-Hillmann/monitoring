@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install yq
-        uses: mikefarah/yq@v4.44.3
+        uses: mikefarah/yq@v4.52.2
 
       - name: Determine diff base
         id: base
